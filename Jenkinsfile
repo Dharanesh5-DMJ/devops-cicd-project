@@ -27,9 +27,18 @@ pipeline {
             }
         }
 
-        stage('Run Application') {
+        stage('Docker Build') {
             steps {
-                sh 'java -jar target/devops-cicd-project-1.0.jar'
+                sh 'docker build -t devops-cicd-app:1.0 .'
+            }
+        }
+
+        stage('Docker Run') {
+            steps {
+                sh '''
+                docker rm -f devops-cicd-container || true
+                docker run --name devops-cicd-container devops-cicd-app:1.0
+                '''
             }
         }
     }
