@@ -28,16 +28,32 @@ pipeline {
         }
 
         stage('Docker Build') {
+    steps {
+        sh 'docker build -t dmj05/devops-cicd-app:1.0 .'
+    }
+}
+        stage('Docker Hub Push') {
             steps {
-                sh 'docker build -t devops-cicd-app:1.0 .'
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-credentials',
+                    usernameVariable: 'DOCKER_USER',
+                    passwordVariable: 'DOCKER_PASS'
+                )]) {
+                    sh '''
+                    echo "$DOCKER_PASS" | docker login -u "$DOCKER_USER" --password-stdin
+                    docker push dmj05/devops-cicd-app:1.0
+                    docker logout
+                    '''
+                }
             }
         }
+
 
         stage('Docker Run') {
             steps {
                 sh '''
                 docker rm -f devops-cicd-container || true
-                docker run --name devops-cicd-container devops-cicd-app:1.0
+                docker run --name devops-cicd-container dmj05/devops-cicd-app:1.0
                 '''
             }
         }
